@@ -31,7 +31,7 @@ ICON_DIR = os.path.join(ASSETS, "trophy-icons")   # high-res icons as served by 
 
 # ---- style ------------------------------------------------------------------
 S = 2                      # supersampling / output scale (output is ~3050px wide)
-COLS = 6
+ASPECT = 1.2               # grid height / width: portrait, e.g. 5x6 for 26, 10x12 for 120
 TILE = 232                 # px at 1x
 GAP = 14
 PAD = 32
@@ -220,8 +220,14 @@ def tile(img, g, x, y):
     draw_text(d, (sc(x + TILE / 2), sc(y + TILE - 12)), date, font(16, 600), (255, 255, 255), "ms")
 
 
+def grid_shape(n):
+    """Columns/rows for n tiles so the grid is roughly ASPECT times taller than wide."""
+    cols = max(1, round((n / ASPECT) ** 0.5))
+    return cols, -(-n // cols)
+
+
 def render(plats, prof):
-    rows = -(-len(plats) // COLS)
+    COLS, rows = grid_shape(len(plats))
     w = 2 * PAD + COLS * TILE + (COLS - 1) * GAP
     h = HEADER_H + PAD + rows * TILE + (rows - 1) * GAP + PAD
     img = Image.new("RGBA", (sc(w), sc(h)), PAGE_BG + (255,))
