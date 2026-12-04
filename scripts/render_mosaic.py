@@ -12,6 +12,7 @@ left out of the hash so its daily drift does not trigger commits.
 import hashlib
 import io
 import json
+import math
 import os
 import sys
 import time
@@ -31,7 +32,6 @@ ICON_DIR = os.path.join(ASSETS, "trophy-icons")   # high-res icons as served by 
 
 # ---- style ------------------------------------------------------------------
 S = 2                      # supersampling / output scale (output is ~3050px wide)
-ASPECT = 1.2               # grid height / width: portrait, e.g. 5x6 for 26, 10x12 for 120
 TILE = 232                 # px at 1x
 GAP = 14
 PAD = 32
@@ -221,8 +221,9 @@ def tile(img, g, x, y):
 
 
 def grid_shape(n):
-    """Columns/rows for n tiles so the grid is roughly ASPECT times taller than wide."""
-    cols = max(1, round((n / ASPECT) ** 0.5))
+    """Width = floor(sqrt(n)), height = whatever that needs: square when n is a perfect
+    square, otherwise a little taller than wide (26 -> 5x6, 110 -> 10x11, 130 -> 11x12)."""
+    cols = max(1, math.isqrt(n))
     return cols, -(-n // cols)
 
 
